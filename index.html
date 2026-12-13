@@ -1105,15 +1105,10 @@ button,a,label,input,select,textarea{touch-action:manipulation;-webkit-tap-highl
 .wl-alt{text-align:center;color:var(--muted);font-size:.93rem}
 .wl-alt .wl-mini{font-size:inherit;margin-left:2px}
 .wl-alt p+p{margin-top:4px}
-/* "or" + log in / try the demo, pinned to the bottom of "What brings you here" */
-.wl-end{display:flex;flex-direction:column;gap:14px;position:relative}
-.wl-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
-.wl-or::before,.wl-or::after{content:"";flex:1;height:1px;background:var(--line2)}
-.wl-alts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
-.wl-altbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 12px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);color:var(--ink);font-family:var(--body);font-size:.95rem;font-weight:600;white-space:nowrap;transition:border-color .15s,transform .15s,background-color .15s}
-.wl-altbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.wl-altbtn:hover{border-color:var(--accent)}
-.wl-altbtn:active{transform:scale(.98);background:var(--accent-soft)}
+/* "Already have an account? Log in" and "Just looking? Try the demo", centered at the bottom of "What brings you here" */
+.wl-end{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;border-top:1px solid var(--line2);text-align:center;color:var(--muted);font-size:.93rem;position:relative}
+.wl-end .wl-mini{font-size:inherit;margin-left:2px}
+.wl-end-sub{font-size:.85rem}
 .wl-note{padding:12px 14px;border-radius:8px;border:1px solid var(--accent-dim);background:var(--accent-soft);font-size:.92rem;line-height:1.45}
 .wl-invite{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--accent-dim);background:var(--accent-soft)}
 .wl-invite .avatar{border-radius:50%}
