@@ -1,5 +1,9 @@
 # Your task: make invite codes expire after 7 days
 
+> **Status: already done** — Jennifer shipped this on 13 December 2026; the finished
+> version is `backend/invite-expiry.sql`. Kept as a worked example of how a small
+> backend change goes, and because the Sitting 1 setup is worth doing anyway.
+
 Welcome aboard. This is a real change that we'll ship — it isn't busywork.
 
 You've not used Supabase before, so this guide starts from zero. Take it in three

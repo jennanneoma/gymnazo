@@ -150,6 +150,12 @@ function wlIntro(){const w=ui.welcome;if(!w||w.step!=='hello'||ui.wlIntroFor===w
   setTimeout(()=>{if(ui.welcome!==w||w.step!=='hello')return;const m=document.querySelector('.welcome');
     if(m&&m.classList&&!calm){m.classList.add('leaving');setTimeout(go,450)}else go()},calm?1800:3000)}
 // someone accepting their coach's invite in the welcome
+/* why an invite code was turned down, in words. "expired" comes from the database:
+   a code stops working 7 days after the coach made it. */
+function joinWhy(r,fallback){const w=r&&r.why;
+  if(w==='own')return "That invite is from your own Coach mode.";
+  if(w==='expired')return "That code has expired. Codes last 7 days \u2014 ask your coach to send a new one.";
+  return fallback}
 function welcomeJoined(c,name){c.invitedAs=c.name;c.name=name;c.selfName=name;c.status='active';c.joinedTs=Date.now();c.joinSeen=false;c.joinedAt=today();
   (c.notes=c.notes||[]).unshift({id:uid(),text:`Welcome! You're now connected to ${coachOf(c).name}.`,ts:Date.now()});switchUser('client',c.id)}
 function welcomeEnd(w){ui.welcome=null;ui.modePick=false;setTheme(w.theme);
@@ -277,7 +283,7 @@ const ACT={
   'wl-next'(){const w=ui.welcome;
     if(w.step==='code'){const code=codeOf(w.code);
       if(live()){ // ask the database if the code is real (it only tells us which coach sent it)
-        wlWait(cloudInviteInfo(code).then(info=>{if(!info){toast("That code doesn't match an invite. Check it with your coach.");return}
+        wlWait(cloudInviteInfo(code).then(info=>{if(!info||info.expired){toast(joinWhy(info&&info.expired?{why:'expired'}:null,"That code doesn't match an invite. Check it with your coach."));return}
           w.code=code;w.coachName=info.coach;w.step=wlAfter(w,'code')}));return'skip'}
       if(!S.clients.some(x=>isInvited(x)&&x.inviteCode===code)){toast("That code doesn't match an invite. Check it with your coach.");return'skip'}w.code=code}
     if(w.step==='name'&&!w.name.trim())return'skip';
@@ -286,7 +292,7 @@ const ACT={
     if(w.path==='coach'){const co={id:uid(),name,business:'',logo:null,onboarded:false,notifRead:Date.now()};S.coaches.push(co);switchUser('coach',co.id)}
     else if(w.path==='coached'&&live()){ // the invite becomes their training, then the welcome ends
       wlWait(cloudJoin(w.code).then(r=>{
-        if(!r||!r.ok){toast(r&&r.why==='own'?"That invite is from your own Coach mode.":"That invite was used or cancelled. Ask your coach for a new link.");w.step='code';return}
+        if(!r||!r.ok){toast(joinWhy(r,"That invite was used or cancelled. Ask your coach for a new link."));w.step='code';return}
         const c=client(r.invite_id);if(!c){toast("Couldn't load your coach's plan. Try again.");return}
         welcomeJoined(c,name);welcomeEnd(w)}));return'skip'}
     else if(w.path==='coached'){welcomeJoined(S.clients.find(x=>isInvited(x)&&x.inviteCode===w.code),name)}
@@ -644,7 +650,7 @@ document.addEventListener('submit',e=>{
     wlWait(cloudNewPassword(pw).then(user=>{toast('Password changed.');ui.welcome=null;return cloudSignedIn(user)}));return}
   if(k==='join-coach'){const me=client(ui.user.id),code=codeOf(fd.get('code'));
     if(live()){cloudJoin(code,me.id).then(r=>{
-        if(!r||!r.ok){toast(r&&r.why==='own'?"That invite is from your own Coach mode.":"That code doesn't match an invite. Check it with your coach.");return}
+        if(!r||!r.ok){toast(joinWhy(r,"That code doesn't match an invite. Check it with your coach."));return}
         const co=coach(r.coach_id)||{...r.coach,id:r.coach_id},me2=client(ui.user.id);
         joinMerge(me2,{...r.invite,coachId:r.coach_id},co);ui.joinSheet=false;ui.joinCode='';ui.view='today';save();render();toast(`Connected to ${co.business||co.name}.`)
       }).catch(e=>toast(authMsg(e)));return}
