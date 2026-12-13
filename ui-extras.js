@@ -4,6 +4,10 @@
 // the link a coach sends. Opening it shows the welcome with the code already filled in
 const inviteLink=c=>LIVE_URL+'?join='+c.inviteCode;
 // pulls the code out of whatever was pasted: "K7P2QX", "k7p2qx" or the whole link
+/* The code and the link, each with its own Copy button.
+   Some people send the link; some read the code out over the phone, or type it in by hand. */
+const inviteBox=c=>`<div class="codebox"><span class="cb-l">Code</span><span class="mono cb-c" id="code-${c.id}">${esc(c.inviteCode||'')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}" data-code="1">Copy code</button></div>
+  <div class="linkbox"><span class="mono" id="link-${c.id}">${inviteLink(c).replace('https://','')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}">Copy link</button></div>`;
 const codeOf=s=>{s=String(s||'').trim();const m=/join=([A-Za-z0-9]+)/i.exec(s);return(m?m[1]:s.replace(/.*\//,'')).toUpperCase()};
 const inviteMsg=(c,co)=>`Hi ${first(c.name)}, I've set up your training on Gymnazo${co.business?` with ${co.business}`:''}. Tap this link to join and see your plan: ${inviteLink(c)}`;
 const newCode=()=>Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
@@ -44,7 +48,7 @@ function onboardingView(co){
 function inviteCard(c,co,fresh){
   return `<div class="card hud invite" id="invite-${c.id}"><div class="section-hd"><div><p class="eyebrow">${fresh?'Invite ready':'Waiting to join'}</p><h3>${esc(c.name)}</h3></div>${fresh?`<button class="icon-btn" data-act="close-invite" aria-label="Close">✕</button>`:''}</div>
     <p class="hint">${fresh?`Send this link to ${esc(first(c.name))}. When they open it and create their account, they're connected to you. You can build their routine now.`:`Invite sent ${rel(c.invitedAt).toLowerCase()}. ${esc(first(c.name))} hasn't joined yet.`}</p>
-    <div class="linkbox"><span class="mono" id="link-${c.id}">${inviteLink(c).replace('https://','')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}">Copy link</button></div>
+    ${inviteBox(c)}
     <div class="btnrow"><a class="btn primary" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(c,co))}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" data-act="copy-invite" data-id="${c.id}" data-msg="1">Copy message</button></div>${fresh?'':`<div class="btnrow"><button class="btn sm" data-act="open-client" data-id="${c.id}">Build their routine</button><button class="btn ghost sm" data-act="new-invite" data-id="${c.id}">Make a new link</button></div>`}</div>`;
 }
 function joinView(c){
@@ -275,7 +279,7 @@ function invitesView(co){
   const pending=mine.filter(isInvited).sort((a,b)=>a.invitedAt<b.invitedAt?-1:1),joined=mine.filter(c=>!isInvited(c)).sort((a,b)=>(b.joinedAt||'')<(a.joinedAt||'')?-1:1);
   const row=c=>{const open=ui.invOpen===c.id,age=daysBetween(c.invitedAt,today()),del=ui.confirm&&ui.confirm.id===c.id&&ui.confirm.kind==='cancelinv';
     return `<li class="invrow ${open?'open':''}"><button class="invhead" data-act="inv-open" data-id="${c.id}" aria-expanded="${open}">${avatarOf(c,'dim')}<span class="cname">${esc(c.name)}<small>Sent ${rel(c.invitedAt).toLowerCase()}${age>=7?' · worth a reminder':''}</small></span><span class="pill ${age>=7?'warn':''}">Pending</span><span class="chev" aria-hidden="true">${open?'▴':'▾'}</span></button>
-    ${open?`<div class="invbody"><div class="linkbox"><span class="mono" id="link-${c.id}">${inviteLink(c).replace('https://','')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}">Copy link</button></div>
+    ${open?`<div class="invbody">${inviteBox(c)}
       <div class="btnrow"><a class="btn primary" href="https://wa.me/?text=${encodeURIComponent(inviteMsg(c,co))}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" data-act="copy-invite" data-id="${c.id}" data-msg="1">Copy message</button></div>
       ${del?`<div class="confirm-inline"><span class="bad-t">Cancel this invite? The link stops working${c.plan?' and the routine you built is removed':''}.</span><button class="btn danger sm" data-act="inv-cancel" data-id="${c.id}">Cancel invite</button><button class="btn ghost sm" data-act="cancel-confirm">Keep</button></div>`
       :`<div class="invlinks"><button class="icon-btn" data-act="open-client" data-id="${c.id}">${c.plan?'Edit their routine':'Build their routine'}</button><button class="icon-btn" data-act="new-invite" data-id="${c.id}">New link</button><button class="icon-btn" data-act="inv-ask-cancel" data-id="${c.id}">Cancel invite</button></div>`}</div>`:''}</li>`};

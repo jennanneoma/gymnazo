@@ -472,9 +472,15 @@ const ACT={
   'inv-go'(el){ui.clientSheet=null;ui.view='invites';ui.invOpen=el.dataset.id;scrollTo(0,0)},
   'inv-ask-cancel'(el){ui.confirm={id:el.dataset.id,kind:'cancelinv'}},
   'inv-cancel'(el){const c=client(el.dataset.id);S.clients=S.clients.filter(x=>x.id!==c.id);ui.confirm=null;ui.invOpen=null;save();toast(`Invite for ${c.name} cancelled.`)},
-  'copy-invite'(el){const c=client(el.dataset.id),txt=el.dataset.msg?inviteMsg(c,coachOf(c)):inviteLink(c);
-    const fallback=()=>{const s=$('#link-'+c.id);if(s){const r=document.createRange();r.selectNodeContents(s);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}toast('Copying is blocked here. The link is selected, so copy it yourself.')};
-    try{navigator.clipboard.writeText(txt).then(()=>toast(el.dataset.msg?'Message copied. Paste it into WhatsApp or a text.':'Link copied.'),fallback)}catch(x){fallback()}return'skip'},
+  // the code on its own, the link, or the whole message: data-code / data-msg say which
+  'copy-invite'(el){const c=client(el.dataset.id),d=el.dataset,
+    what=d.code?'code':d.msg?'message':'link',
+    txt=d.code?c.inviteCode:d.msg?inviteMsg(c,coachOf(c)):inviteLink(c),
+    done={code:'Code copied.',message:'Message copied. Paste it into WhatsApp or a text.',link:'Link copied.'}[what];
+    const fallback=()=>{const s=$('#'+(d.code?'code-':'link-')+c.id);
+      if(s){const r=document.createRange();r.selectNodeContents(s);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+      toast(`Copying is blocked here. The ${what} is selected, so copy it yourself.`)};
+    try{navigator.clipboard.writeText(txt).then(()=>toast(done),fallback)}catch(x){fallback()}return'skip'},
   'new-invite'(el){const c=client(el.dataset.id);c.inviteCode=newCode();c.invitedAt=today();save();toast('New link made. The old link no longer works.')},
   // reminders, swaps, measurements, summary
   'rem-open'(){ui.remSheet=true;renderSheet();return'skip'},
