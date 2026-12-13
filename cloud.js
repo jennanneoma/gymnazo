@@ -183,9 +183,14 @@ async function sendChange(t,rec,m){
   }
   throw new Error('Too many saves at once. Trying again soon.');
 }
-// the database said no to a change (its safety rules). Stop retrying it and take the server's copy on the next fetch
+/* The database said no to a change (its safety rules). Stop retrying it and take the server's
+   copy on the next fetch.
+   Say so out loud: this used to be silent, so a coach could be looking at an invite screen
+   while the invite had never actually left their phone. */
+const SAY={clients:'invite or client',coaches:'coach profile',templates:'routine',exercises:'exercise',photos:'photo'};
 function refused(t,rec,e){
   console.warn('Gymnazo sync: a change was refused',t,rec.id,e&&e.message);
+  try{toast(`That ${SAY[t]||'change'} couldn't be saved online, so it's only on this phone. Log out and back in, then try again.`)}catch(x){}
   const m=cloud.meta[t+':'+rec.id];
   if(m){m.base=core(t,rec);m.v=-1}else cloud.meta[t+':'+rec.id]={v:-1,base:core(t,rec),own:false};
 }

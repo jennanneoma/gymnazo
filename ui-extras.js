@@ -6,7 +6,11 @@ const inviteLink=c=>LIVE_URL+'?join='+c.inviteCode;
 // pulls the code out of whatever was pasted: "K7P2QX", "k7p2qx" or the whole link
 /* The code and the link, each with its own Copy button.
    Some people send the link; some read the code out over the phone, or type it in by hand. */
-const inviteBox=c=>`<div class="codebox"><span class="cb-l">Code</span><span class="mono cb-c" id="code-${c.id}">${esc(c.inviteCode||'')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}" data-code="1">Copy code</button></div>
+// true when the database turned this row away: the code exists on this phone but nowhere else,
+// so it will never work for the client. Worth saying plainly instead of letting them send it.
+const notSaved=c=>live()&&(cloud.meta['clients:'+c.id]||{}).v===-1;
+const inviteBox=c=>`${notSaved(c)?'<p class="offline nosync">This invite is only on this phone, so the code won\'t work yet. Log out and back in, then make a new link.</p>':''}
+  <div class="codebox"><span class="cb-l">Code</span><span class="mono cb-c" id="code-${c.id}">${esc(c.inviteCode||'')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}" data-code="1">Copy code</button></div>
   <div class="linkbox"><span class="mono" id="link-${c.id}">${inviteLink(c).replace('https://','')}</span><button class="btn sm" data-act="copy-invite" data-id="${c.id}">Copy link</button></div>`;
 const codeOf=s=>{s=String(s||'').trim();const m=/join=([A-Za-z0-9]+)/i.exec(s);return(m?m[1]:s.replace(/.*\//,'')).toUpperCase()};
 const inviteMsg=(c,co)=>`Hi ${first(c.name)}, I've set up your training on Gymnazo${co.business?` with ${co.business}`:''}. Tap this link to join and see your plan: ${inviteLink(c)}`;
