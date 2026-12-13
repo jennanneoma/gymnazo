@@ -305,6 +305,10 @@ function authMsg(e){const m=String(e&&e.message||e||'').toLowerCase();
   if(/already registered|already exists/.test(m))return "There's already an account with that email. Log in instead.";
   if(/invalid login|invalid credentials/.test(m))return "That email and password don't match.";
   if(/not confirmed/.test(m))return "Confirm your email first. The link is in your inbox.";
+  // the mail side isn't set up yet: Supabase's own email service only reaches people on the
+  // project's team, 2 an hour. Say which it is, so it isn't mistaken for a broken app.
+  if(/not authorized|address not authorized/.test(m))return "Email isn't fully set up yet, so that address can't be used. Try an address you've used before, or ask whoever set up the app.";
+  if(/sending (the )?(confirmation|recovery|email)|error sending/.test(m))return "The email couldn't be sent. This is on our side, not yours - try again in a few minutes.";
   if(/rate limit|too many|429/.test(m))return "Too many tries. Wait a minute, then try again.";
   if(/password/.test(m)&&/(short|least|weak)/.test(m))return "Use a longer password, at least 8 characters.";
   if(/email/.test(m)&&/invalid/.test(m))return "That email doesn't look right.";
